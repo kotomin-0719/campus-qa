@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>質問フォーム | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <%- include('header') %>
+
+  <main class="container narrow">
+    <a class="back" href="/">← 質問一覧へ</a>
+
+    <section class="panel">
+      <h1><%= question ? '質問を編集' : '質問する' %></h1>
+      <p class="subtitle">わからないことを気軽に聞いてみよう。</p>
+
+      <% if (error) { %>
+        <p class="error"><%= error %></p>
+      <% } %>
+
+      <form
+        method="POST"
+        action="<%= question ? '/questions/' + question.id + '/edit' : '/questions/new' %>"
+      >
+        <label>投稿者名</label>
+        <input type="text" value="<%= user.name %>" readonly>
+
+        <label>質問タイトル</label>
+        <input
+          type="text"
+          name="title"
+          value="<%= question ? question.title : '' %>"
+          placeholder="何についての質問ですか？"
+          required
+        >
+
+        <label>カテゴリ</label>
+        <select name="category" required>
+          <% categories.forEach(c => { %>
+            <option
+              value="<%= c %>"
+              <%= question && question.category === c ? 'selected' : '' %>
+            >
+              <%= c %>
+            </option>
+          <% }); %>
+        </select>
+
+        <label>質問内容</label>
+        <textarea
+          name="content"
+          rows="8"
+          placeholder="質問の内容を詳しく書いてください。"
+          required
+        ><%= question ? question.content : '' %></textarea>
+
+        <button type="submit">
+          <%= question ? '変更を保存する' : '質問を投稿する' %>
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>通知 | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <%- include('header') %>
+
+  <main class="container">
+
+    <section class="hero">
+      <p class="eyebrow">NOTIFICATIONS</p>
+      <h1>通知</h1>
+      <p class="subtitle">
+        あなたの質問に届いた回答を確認できます。
+      </p>
+    </section>
+
+    <div class="section-heading">
+      <h2>通知一覧（<%= unreadCount %>件の未読）</h2>
+
+      <% if (unreadCount > 0) { %>
+        <form action="/notifications/read-all" method="POST">
+          <button class="secondary" type="submit">
+            すべて既読にする
+          </button>
+        </form>
+      <% } %>
+    </div>
+
+    <% if (notifications.length === 0) { %>
+      <div class="empty">
+        まだ通知はありません。
+      </div>
+    <% } %>
+
+    <% notifications.forEach(notification => { %>
+
+      <section
+        class="panel"
+        style="<%= !notification.isRead ? 'background: #f1f6fc; border-color: #b5c7db;' : '' %>"
+      >
+
+        <div class="card-top">
+
+          <span class="status <%= notification.isRead ? 'resolved' : 'unresolved' %>">
+            <%= notification.isRead ? '既読' : '● 未読' %>
+          </span>
+
+          <span class="meta">
+            <%= notification.createdAt.toLocaleString('ja-JP') %>
+          </span>
+
+        </div>
+
+        <p style="margin-top: 18px;">
+          <%= notification.message %>
+        </p>
+
+        <form
+          action="/notifications/<%= notification.id %>/read"
+          method="POST"
+        >
+          <button class="secondary" type="submit">
+            質問を確認する →
+          </button>
+        </form>
+
+      </section>
+
+    <% }); %>
+
+  </main>
+</body>
+</html>

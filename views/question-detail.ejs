@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= question.title %> | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <%- include('header') %>
+
+  <main class="container">
+
+    <a class="back" href="/">← 質問一覧へ</a>
+
+    <section class="panel">
+      <div class="card-top">
+        <span class="category">
+          <%= question.category %>
+        </span>
+
+        <span class="status <%= question.resolved ? 'resolved' : 'unresolved' %>">
+          <%= question.resolved ? '✓ 解決済み' : '○ 未解決' %>
+        </span>
+      </div>
+
+      <h1><%= question.title %></h1>
+
+      <p class="meta">
+        <%= question.user.name %> ・
+        <%= question.createdAt.toLocaleDateString('ja-JP') %>
+      </p>
+
+      <p class="question-content"><%= question.content %></p>
+
+      <% if (user && user.id === question.userId) { %>
+
+        <div class="actions">
+
+          <a
+            class="button secondary"
+            href="/questions/<%= question.id %>/edit"
+          >
+            編集
+          </a>
+
+          <form action="/questions/<%= question.id %>/status" method="POST">
+            <button class="secondary" type="submit">
+              <%= question.resolved ? '未解決に戻す' : '解決済みにする' %>
+            </button>
+          </form>
+
+          <form
+            action="/questions/<%= question.id %>/delete"
+            method="POST"
+            onsubmit="return confirm('本当に削除しますか？関連する回答も削除されます。')"
+          >
+            <button class="danger" type="submit">
+              削除
+            </button>
+          </form>
+
+        </div>
+
+      <% } %>
+    </section>
+
+    <div class="section-heading">
+      <h2>みんなの回答</h2>
+      <span><%= question.answers.length %> 件</span>
+    </div>
+
+    <% if (question.answers.length === 0) { %>
+      <div class="empty">
+        まだ回答がありません。
+      </div>
+    <% } %>
+
+    <% question.answers.forEach(answer => { %>
+
+      <% const liked = user && answer.likes.some(like => like.userId === user.id); %>
+
+      <section
+        class="panel"
+        style="<%= answer.isBest ? 'border: 1px solid #88a997;' : '' %>"
+      >
+
+        <div class="card-top">
+
+          <p class="meta">
+            <%= answer.user.name %> ・
+            <%= answer.createdAt.toLocaleDateString('ja-JP') %>
+          </p>
+
+          <% if (answer.isBest) { %>
+            <span class="status resolved">
+              ★ ベストアンサー
+            </span>
+          <% } %>
+
+        </div>
+
+        <p class="question-content"><%= answer.content %></p>
+
+        <div class="actions">
+
+          <% if (user) { %>
+
+            <form action="/answers/<%= answer.id %>/like" method="POST">
+              <input
+                type="hidden"
+                name="action"
+                value="<%= liked ? 'remove' : 'add' %>"
+              >
+
+              <button class="<%= liked ? '' : 'secondary' %>" type="submit">
+                <%= liked ? '♥' : '♡' %>
+                いいね <%= answer.likes.length %>
+              </button>
+            </form>
+
+          <% } else { %>
+
+            <span class="meta">
+              ♡ いいね <%= answer.likes.length %>
+            </span>
+
+          <% } %>
+
+          <% if (user && user.id === question.userId && !answer.isBest) { %>
+
+            <form
+              action="/questions/<%= question.id %>/best/<%= answer.id %>"
+              method="POST"
+            >
+              <button class="secondary" type="submit">
+                ☆ ベストアンサーに選ぶ
+              </button>
+            </form>
+
+          <% } %>
+
+          <% if (user && user.id === answer.userId) { %>
+
+            <form
+              action="/answers/<%= answer.id %>/delete"
+              method="POST"
+              onsubmit="return confirm('この回答を削除しますか？')"
+            >
+              <button class="danger" type="submit">
+                削除
+              </button>
+            </form>
+
+          <% } %>
+
+        </div>
+
+      </section>
+
+    <% }); %>
+
+    <section class="panel" style="margin-top: 30px;">
+
+      <h2>回答する</h2>
+
+      <% if (user) { %>
+
+        <form
+          action="/questions/<%= question.id %>/answers"
+          method="POST"
+        >
+          <label>回答者名</label>
+          <input type="text" value="<%= user.name %>" readonly>
+
+          <label>回答内容</label>
+          <textarea
+            name="content"
+            rows="6"
+            placeholder="質問者の疑問を解決してあげよう。"
+            required
+          ></textarea>
+
+          <button type="submit">回答を投稿する</button>
+        </form>
+
+      <% } else { %>
+
+        <p class="subtitle">回答するにはログインが必要です。</p>
+        <a class="button" href="/auth/login">ログイン</a>
+
+      <% } %>
+
+    </section>
+
+  </main>
+</body>
+</html>

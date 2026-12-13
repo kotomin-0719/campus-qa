@@ -1,0 +1,39 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/">Campus Q&A<span>.</span></a>
+
+    <nav>
+      <a href="/">質問一覧</a>
+
+      <% if (user) { %>
+
+        <a href="/mypage">自分の投稿</a>
+
+        <a href="/notifications">
+          通知
+          <% if (unreadCount > 0) { %>
+            <span class="status unresolved">
+              <%= unreadCount %>
+            </span>
+          <% } %>
+        </a>
+
+        <span class="username">
+          <%= user.name %> さん
+        </span>
+
+        <form action="/auth/logout" method="POST">
+          <button class="secondary" type="submit">
+            ログアウト
+          </button>
+        </form>
+
+      <% } else { %>
+
+        <a href="/auth/login">ログイン</a>
+        <a href="/auth/register">新規登録</a>
+
+      <% } %>
+    </nav>
+  </div>
+</header>

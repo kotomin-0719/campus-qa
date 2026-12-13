@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自分の投稿 | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <%- include('header') %>
+
+  <main class="container">
+
+    <section class="hero">
+      <p class="eyebrow">MY PAGE</p>
+      <h1>自分の投稿</h1>
+      <p class="subtitle">
+        <%= user.name %> さんの学びの記録。
+      </p>
+
+      <a class="button" href="/questions/new">
+        ＋ 質問する
+      </a>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+
+      <section class="panel" style="padding: 16px;">
+        <p class="meta">質問数</p>
+        <h1><%= questions.length %></h1>
+      </section>
+
+      <section class="panel" style="padding: 16px;">
+        <p class="meta">未解決</p>
+        <h1><%= questions.filter(q => !q.resolved).length %></h1>
+      </section>
+
+      <section class="panel" style="padding: 16px;">
+        <p class="meta">解決済み</p>
+        <h1><%= questions.filter(q => q.resolved).length %></h1>
+      </section>
+
+    </div>
+
+    <div class="section-heading">
+      <h2>自分の質問</h2>
+      <span><%= questions.length %> 件</span>
+    </div>
+
+    <% if (questions.length === 0) { %>
+      <div class="empty">
+        まだ質問を投稿していません。
+      </div>
+    <% } %>
+
+    <% questions.forEach(question => { %>
+
+      <a class="question-card" href="/questions/<%= question.id %>">
+
+        <div class="card-top">
+
+          <span class="category">
+            <%= question.category %>
+          </span>
+
+          <span class="status <%= question.resolved ? 'resolved' : 'unresolved' %>">
+            <%= question.resolved ? '✓ 解決済み' : '○ 未解決' %>
+          </span>
+
+        </div>
+
+        <h2><%= question.title %></h2>
+
+        <p class="preview"><%= question.content %></p>
+
+        <div class="card-footer">
+          <span>
+            <%= question.createdAt.toLocaleDateString('ja-JP') %>
+          </span>
+          <span>
+            回答 <%= question._count.answers %>件
+          </span>
+        </div>
+
+      </a>
+
+    <% }); %>
+
+    <div class="section-heading" style="margin-top: 40px;">
+      <h2>自分の回答</h2>
+      <span><%= answers.length %> 件</span>
+    </div>
+
+    <% if (answers.length === 0) { %>
+      <div class="empty">
+        まだ回答を投稿していません。
+      </div>
+    <% } %>
+
+    <% answers.forEach(answer => { %>
+
+      <a class="question-card" href="/questions/<%= answer.questionId %>">
+
+        <div class="card-top">
+          <span class="category">回答した質問</span>
+
+          <% if (answer.isBest) { %>
+            <span class="status resolved">
+              ★ ベストアンサー
+            </span>
+          <% } %>
+        </div>
+
+        <h2><%= answer.question.title %></h2>
+
+        <p class="preview"><%= answer.content %></p>
+
+        <div class="card-footer">
+          <span>
+            <%= answer.createdAt.toLocaleDateString('ja-JP') %>
+          </span>
+
+          <span>
+            ♡ <%= answer._count.likes %>件
+          </span>
+        </div>
+
+      </a>
+
+    <% }); %>
+
+  </main>
+</body>
+</html>

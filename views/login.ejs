@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ログイン | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <main class="auth-card">
+    <div class="brand">Campus Q&A</div>
+
+    <h1>ログイン</h1>
+    <p class="subtitle">おかえりなさい。</p>
+
+    <% if (error) { %>
+      <p class="error"><%= error %></p>
+    <% } %>
+
+    <form action="/auth/login" method="POST">
+      <label>メールアドレス</label>
+      <input type="email" name="email" required>
+
+      <label>パスワード</label>
+      <input type="password" name="password" required>
+
+      <button type="submit">ログイン</button>
+    </form>
+
+    <p class="auth-footer">
+      初めての方は
+      <a href="/auth/register">新規登録</a>
+    </p>
+  </main>
+</body>
+</html>

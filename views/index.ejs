@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <%- include('header') %>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">LEARN TOGETHER</p>
+      <h1>みんなの質問</h1>
+      <p class="subtitle">わからないを、みんなで解決しよう。</p>
+      <a class="button" href="/questions/new">＋ 質問する</a>
+    </section>
+
+    <form class="search-panel" action="/" method="GET">
+      <input
+        type="text"
+        name="keyword"
+        placeholder="質問を検索する..."
+        value="<%= keyword %>"
+      >
+
+      <div class="filters">
+        <select name="category">
+          <option value="">すべてのカテゴリ</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c %>" <%= category === c ? 'selected' : '' %>>
+              <%= c %>
+            </option>
+          <% }); %>
+        </select>
+
+        <select name="status">
+          <option value="">すべての状態</option>
+          <option value="unresolved" <%= status === 'unresolved' ? 'selected' : '' %>>
+            未解決
+          </option>
+          <option value="resolved" <%= status === 'resolved' ? 'selected' : '' %>>
+            解決済み
+          </option>
+        </select>
+
+        <select name="sort">
+          <option value="new">新着順</option>
+          <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>>
+            回答件数順
+          </option>
+        </select>
+
+        <button type="submit">検索</button>
+        <a class="button secondary" href="/">リセット</a>
+      </div>
+    </form>
+
+    <div class="section-heading">
+      <h2>質問一覧</h2>
+      <span><%= questions.length %> 件</span>
+    </div>
+
+    <% if (questions.length === 0) { %>
+      <div class="empty">
+        <h3>質問が見つかりません</h3>
+        <p>新しい質問を投稿するか、検索条件を変えてみましょう。</p>
+      </div>
+    <% } %>
+
+    <% questions.forEach(question => { %>
+      <a class="question-card" href="/questions/<%= question.id %>">
+        <div class="card-top">
+          <span class="category"><%= question.category %></span>
+
+          <span class="status <%= question.resolved ? 'resolved' : 'unresolved' %>">
+            <%= question.resolved ? '✓ 解決済み' : '○ 未解決' %>
+          </span>
+        </div>
+
+        <h2><%= question.title %></h2>
+
+        <p class="preview"><%= question.content %></p>
+
+        <div class="card-footer">
+          <span>
+            <%= question.user.name %> ・
+            <%= question.createdAt.toLocaleDateString('ja-JP') %>
+          </span>
+
+          <span>回答 <%= question._count.answers %>件</span>
+        </div>
+      </a>
+    <% }); %>
+  </main>
+</body>
+</html>
